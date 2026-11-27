@@ -1,5 +1,5 @@
 name = "store"
-compatibility_date = "2025-01-01"
+compatibility_date = "2026-11-27"
 
 [assets]
 directory = "./out"
