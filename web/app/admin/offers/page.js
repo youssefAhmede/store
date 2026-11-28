@@ -1,0 +1,3 @@
+'use client';
+import Crud from '@/components/admin/Crud';
+export default function P(){return <Crud title="العروض (مثال: اشترِ قطعتين واحصل على خصم)" table="offers" order="name" asc fields={[{k:'name',label:'اسم العرض',req:true},{k:'product_id',label:'منتج محدد (اختياري)',type:'select',from:'products'},{k:'category_id',label:'قسم محدد (اختياري)',type:'select',from:'categories'},{k:'min_qty',label:'أقل عدد قطع',type:'number',def:2,req:true},{k:'discount_type',label:'نوع الخصم',type:'select',options:[['percent','نسبة %'],['fixed','مبلغ ثابت']],req:true},{k:'discount_value',label:'قيمة الخصم',type:'number',req:true},{k:'ends_at',label:'ينتهي في',type:'datetime-local'},{k:'is_active',label:'مفعل',type:'checkbox'}]}/>}

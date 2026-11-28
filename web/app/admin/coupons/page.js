@@ -1,0 +1,3 @@
+'use client';
+import Crud from '@/components/admin/Crud';
+export default function P(){return <Crud title="كوبونات الخصم" table="coupons" pk="code" order="code" asc fields={[{k:'code',label:'الكود (بحروف كبيرة)',req:true},{k:'type',label:'النوع',type:'select',options:[['percent','نسبة %'],['fixed','مبلغ ثابت']],req:true},{k:'value',label:'القيمة',type:'number',req:true},{k:'min_order',label:'أقل قيمة للطلب',type:'number',def:0},{k:'max_uses',label:'أقصى استخدام',type:'number'},{k:'used_count',label:'المستخدم',type:'number',def:0},{k:'expires_at',label:'ينتهي في',type:'datetime-local'},{k:'is_active',label:'مفعل',type:'checkbox'}]}/>}
