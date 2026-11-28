@@ -21,15 +21,17 @@ export default {
 
     // Webhook من Supabase عند إضافة طلب → Telegram
     if (req.method === "POST" && url.pathname === "/notify") {
-      if (req.headers.get("x-webhook-secret") !== env.WEBHOOK_SECRET) return new Response("forbidden", { status: 403 });
+      if (!env.WEBHOOK_SECRET) return new Response("WEBHOOK_SECRET not set in this worker", { status: 500 });
+      if ((req.headers.get("x-webhook-secret") || "").trim() !== env.WEBHOOK_SECRET.trim()) return new Response("forbidden: secret mismatch", { status: 403 });
+      if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return new Response("telegram secrets not set", { status: 500 });
       const p = await req.json();
       if (p.type !== "INSERT" || !p.record) return new Response("ignored");
       const r = p.record;
       const text = `🛒 طلب جديد #${r.order_no}\n${r.customer_name} — ${r.phone}\n${r.governorate}\nالإجمالي: ${r.total} ج.م (دفع عند الاستلام)`;
-      await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      const tg = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN.trim()}/sendMessage`, {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text }) });
-      return new Response("ok");
+        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID.trim(), text }) });
+      return tg.ok ? new Response("ok") : new Response("telegram error: " + (await tg.text()), { status: 502 });
     }
     return new Response("not found", { status: 404 });
   },
