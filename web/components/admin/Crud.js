@@ -2,7 +2,8 @@
 import {useEffect,useState} from 'react';
 import {sb} from '@/lib/store';
 import {uploadImage} from '@/lib/admin';
-export default function Crud({title,table,pk='id',fields,order='created_at',asc=false,readOnly=false}){
+import Help from '@/components/admin/Help';
+export default function Crud({title,table,pk='id',fields,order='created_at',asc=false,readOnly=false,note}){
  const [rows,setRows]=useState([]),[ed,setEd]=useState(null),[opts,setOpts]=useState({}),[err,setErr]=useState('');
  const load=async()=>{const r=await sb.from(table).select('*').order(order,{ascending:asc});setRows(r.data||[]);if(r.error)setErr(r.error.message)};
  useEffect(()=>{load();fields.filter(f=>f.from).forEach(async f=>{const r=await sb.from(f.from).select(`id,${f.label||'name'}`);setOpts(o=>({...o,[f.k]:(r.data||[]).map(x=>[x.id,x[f.label||'name']])}))})},[]);
@@ -19,9 +20,10 @@ export default function Crud({title,table,pk='id',fields,order='created_at',asc=
   if(f.type==='select'){const o=optsOf(f).find(x=>String(x[0])===String(v));return o?o[1]:''}if(f.type==='json')return `${(v||[]).length} صف`;return String(v??'').slice(0,40)};
  const vis=fields.filter(f=>!f.hide);
  return <div><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><h2>{title}</h2>{!readOnly&&<button className="btn sm" onClick={()=>setEd(blank())}>＋ إضافة</button>}</div>
+  {note&&<p className="hint">{note}</p>}
   {err&&<p className="warn">{err}</p>}
   {ed&&<form className="box f" onSubmit={save} style={{marginBottom:16}}>
-   {fields.map(f=><label key={f.k} style={{fontSize:13,fontWeight:700}}>{f.label}
+   {fields.map(f=><label key={f.k} style={{fontSize:13,fontWeight:700}}>{f.label}{f.help&&<Help text={f.help}/>}
     {f.type==='checkbox'?<input type="checkbox" checked={!!ed[f.k]} onChange={e=>setEd({...ed,[f.k]:e.target.checked})}/>
     :f.type==='select'?<select value={ed[f.k]??''} onChange={e=>setEd({...ed,[f.k]:e.target.value})}><option value="">—</option>{optsOf(f).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
     :f.type==='textarea'||f.type==='json'?<textarea rows={f.type==='json'?5:3} value={ed[f.k]??''} onChange={e=>setEd({...ed,[f.k]:e.target.value})} dir={f.type==='json'?'ltr':undefined}/>

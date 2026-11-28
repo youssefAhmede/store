@@ -8,7 +8,7 @@ export default function Shop(){
   sb.from('categories').select('*').order('sort_order').then(r=>setCats(r.data||[]));
   sb.from('products').select('*,product_images(url,sort_order),categories(slug)').order('created_at',{ascending:false}).then(r=>setAll(r.data||[]));
  },[]);
- useEffect(()=>{if(q)setF(x=>({...x,c:q.get('c')||''}))},[q]);
+ useEffect(()=>{if(q)setF(x=>({...x,c:q.get('c')||'',s:q.get('s')||''}))},[q]);
  const pr=p=>p.sale_price??p.base_price;
  let list=(all||[]).filter(p=>(!f.c||p.categories?.slug===f.c)&&p.name.toLowerCase().includes(f.s.trim().toLowerCase()));
  if(f.sort==='lo')list=[...list].sort((a,b)=>pr(a)-pr(b));

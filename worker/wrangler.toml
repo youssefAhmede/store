@@ -7,5 +7,6 @@ crons = ["0 6 * * *"]   # ping يومي يمنع إيقاف Supabase المجا�
 
 [vars]
 SUPABASE_URL = "https://ecyxowrcsftgvlgwfygt.supabase.co"
+ALLOWED_ORIGIN = "https://store.ya801393.workers.dev"
 SUPABASE_ANON_KEY = "sb_publishable_JcWdHjl3SHL-_AmkWp2j4g_GOYgZB_A"
-# أسرار (لا تُكتب هنا): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, WEBHOOK_SECRET
+# أسرار (لا تُكتب هنا): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, WEBHOOK_SECRET, TURNSTILE_SECRET, SUPABASE_SERVICE_KEY
