@@ -33,6 +33,8 @@ export default {
         body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID.trim(), text }) });
       return tg.ok ? new Response("ok") : new Response("telegram error: " + (await tg.text()), { status: 502 });
     }
+    if (req.method === "GET" && url.pathname === "/health")
+      return new Response(JSON.stringify({ webhook: !!env.WEBHOOK_SECRET, token: !!env.TELEGRAM_BOT_TOKEN, chat: !!env.TELEGRAM_CHAT_ID, supabase: !!env.SUPABASE_URL }), { headers: { "content-type": "application/json" } });
     return new Response("not found", { status: 404 });
   },
 
