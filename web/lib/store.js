@@ -2,7 +2,7 @@
 import {createContext,useContext,useEffect,useState} from 'react';
 import {createClient} from '@supabase/supabase-js';
 import {applyTheme} from './theme';
-export const sb=createClient('https://ecyxowrcsftgvlgwfygt.supabase.co','sb_publishable_JcWdHjl3SHL-_AmkWp2j4g_GOYgZB_A');
+export const sb=createClient('https://ecyxowrcsftgvlgwfygt.supabase.co','sb_publishable_JcWdHjl3SHL-_AmkWp2j4g_GOYgZB_A',{auth:{lock:(name,timeout,fn)=>fn()}});
 export const waLink=(n,t='')=>{let d=String(n||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);return `https://wa.me/${d}${t?`?text=${encodeURIComponent(t)}`:''}`};
 export const money=n=>Number(n||0).toLocaleString('ar-EG')+' ج.م';
 export const useQ=()=>{const [q,setQ]=useState(null);useEffect(()=>setQ(new URLSearchParams(location.search)),[]);return q};

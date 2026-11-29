@@ -6,7 +6,7 @@ import Help from '@/components/admin/Help';
 export default function Crud({title,table,pk='id',fields,order='created_at',asc=false,readOnly=false,note}){
  const [rows,setRows]=useState([]),[ed,setEd]=useState(null),[opts,setOpts]=useState({}),[err,setErr]=useState('');
  const load=async()=>{const r=await sb.from(table).select('*').order(order,{ascending:asc});setRows(r.data||[]);if(r.error)setErr(r.error.message)};
- useEffect(()=>{load();fields.filter(f=>f.from).forEach(async f=>{const r=await sb.from(f.from).select(`id,${f.label||'name'}`);setOpts(o=>({...o,[f.k]:(r.data||[]).map(x=>[x.id,x[f.label||'name']])}))})},[]);
+ useEffect(()=>{load();fields.filter(f=>f.from).forEach(f=>{sb.from(f.from).select(`id,${f.label||'name'}`).then(r=>setOpts(o=>({...o,[f.k]:(r.data||[]).map(x=>[x.id,x[f.label||'name']])}))).catch(()=>{})})},[]);
  const optsOf=f=>f.options||opts[f.k]||[];
  const blank=()=>({_new:true,...Object.fromEntries(fields.map(f=>[f.k,f.type==='checkbox'?true:f.def??'']))});
  const edit=r=>setEd({[pk]:r[pk],...Object.fromEntries(fields.map(f=>[f.k,f.type==='json'?JSON.stringify(r[f.k]??[]):f.type==='datetime-local'?(r[f.k]||'').slice(0,16):r[f.k]??(f.type==='checkbox'?false:'')]))});

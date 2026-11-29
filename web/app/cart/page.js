@@ -10,7 +10,7 @@ export default function Cart(){
  useEffect(()=>{try{const {name,phone,governorate,address}=f;if(name||phone||address)localStorage.setItem('cust',JSON.stringify({name,phone,governorate,address}))}catch{}},[f.name,f.phone,f.governorate,f.address]);
  const govs=[...new Set(rates.map(r=>r.governorate))],items=cart.map(x=>({variant_id:x.vid,qty:x.qty})),set=k=>e=>setF({...f,[k]:e.target.value});
  useEffect(()=>{setErr('');if(!cart.length||!f.governorate){setQuote(null);return}
-  sb.rpc('quote_order',{p_items:items,p_governorate:f.governorate,p_method:method,p_coupon:applied||null}).then(({data,error})=>{if(error){setErr(error.message);setQuote(null)}else setQuote(data)})},[cart,f.governorate,method,applied]);
+  sb.rpc('quote_order',{p_items:items,p_governorate:f.governorate,p_method:method,p_coupon:applied||null}).then(({data,error})=>{if(error){setErr(error.message);setQuote(null)}else setQuote(data)}).catch(()=>{setErr('تعذر الاتصال، أعد المحاولة');setQuote(null)})},[cart,f.governorate,method,applied]);
  const place=async e=>{e.preventDefault();setBusy(true);setErr('');
   const {data,error}=await sb.rpc('place_order',{p_customer:f,p_items:items,p_method:method,p_coupon:applied||null});
   setBusy(false);if(error)return setErr(error.message);clear();setDone(data)};
@@ -30,7 +30,9 @@ export default function Cart(){
    <textarea rows={1} placeholder="ملاحظات (اختياري)" value={f.notes} onChange={set('notes')}/>
    <select value={method} onChange={e=>setMethod(e.target.value)}><option value="standard">شحن عادي (2-3 أيام)</option><option value="express">شحن سريع (خلال يوم)</option></select>
    {rate&&<small className="muted">تكلفة الشحن: {money(rate.fee)}</small>}
-   <div style={{display:'flex',gap:8}}><input placeholder="كود الخصم" value={coupon} onChange={e=>setCoupon(e.target.value)}/><button type="button" className="btn out" onClick={()=>setApplied(coupon.trim())}>تطبيق</button></div>
+   <div style={{display:'flex',gap:8}}><input placeholder="كود الخصم" value={coupon} onChange={e=>setCoupon(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();setApplied(coupon.trim())}}}/><button type="button" className="btn out" onClick={()=>setApplied(coupon.trim())}>تطبيق</button>{applied&&<button type="button" className="btn out" onClick={()=>{setApplied('');setCoupon('')}}>إزالة</button>}</div>
+   {applied&&!f.governorate&&<small className="muted">اختر المحافظة ليُحسب الإجمالي بعد الكوبون</small>}
+   {applied&&quote&&quote.discount>0&&<p className="ok">✓ تم تطبيق الكوبون {applied.toUpperCase()}. المبلغ المطلوب أصبح {money(quote.total)} (وفّرت {money(quote.discount)})</p>}
    {quote&&<div><div className="tot"><span>المنتجات</span><span>{money(quote.subtotal)}</span></div>{quote.discount>0&&<div className="tot ok"><span>الخصم</span><span>- {money(quote.discount)}</span></div>}
     <div className="tot"><span>الشحن</span><span>{money(quote.shipping)}</span></div><div className="tot big"><span>الإجمالي</span><span>{money(quote.total)}</span></div></div>}
    {err&&<p className="warn">{err}</p>}
