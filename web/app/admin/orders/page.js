@@ -5,11 +5,15 @@ const ST={new:'جديد',confirmed:'تم التأكيد',shipped:'تم الشح�
 const BG={new:'#ffd9dc',confirmed:'#dff5e3',shipped:'#fff6cc',delivered:'#ffffff',cancelled:'#e4e6e5'};
 export default function Orders(){
  const [rows,setRows]=useState([]),[f,setF]=useState(''),[open,setOpen]=useState(null),[err,setErr]=useState('');
- const load=async()=>{const r=await sb.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}).limit(300);if(r.error)setErr(r.error.message);else setRows(r.data||[])};
- useEffect(()=>{load();const t=setInterval(load,15000);return()=>clearInterval(t)},[]);
+ const load=async()=>{const r=await sb.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}).limit(150);if(r.error)setErr(r.error.message);else setRows(r.data||[])};
+ useEffect(()=>{load();
+  const ch=sb.channel('orders-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>load()).subscribe();
+  let last=-1;const t=setInterval(async()=>{if(document.hidden)return;const {count}=await sb.from('orders').select('id',{count:'exact',head:true});if(last>=0&&count!==last)load();last=count},60000);
+  const vis=()=>{if(!document.hidden)load()};document.addEventListener('visibilitychange',vis);
+  return()=>{sb.removeChannel(ch);clearInterval(t);document.removeEventListener('visibilitychange',vis)}},[]);
  const setSt=async(id,status)=>{if(status==='cancelled'&&!confirm('إلغاء الطلب سيعيد الكميات للمخزون. متأكد؟'))return;const {error}=await sb.from('orders').update({status}).eq('id',id);if(error)setErr(error.message);load()};
  const cnt=k=>k?rows.filter(r=>r.status===k).length:rows.length,list=rows.filter(r=>!f||r.status===f);
- return <div><h2>الطلبات <small className="muted" style={{fontSize:12}}>(يتحدث تلقائيًا كل 15 ثانية)</small></h2>{err&&<p className="warn">{err}</p>}
+ return <div><h2>الطلبات <small className="muted" style={{fontSize:12}}>(يتحدث فوريًا)</small></h2>{err&&<p className="warn">{err}</p>}
   <div className="chips">{[['','الكل'],...Object.entries(ST)].map(([k,v])=><button key={k} className={'chip'+(f===k?' on':'')} onClick={()=>setF(k)}>{v} ({cnt(k)})</button>)}</div>
   <div className="box tw"><table><thead><tr><th>#</th><th>التاريخ</th><th>العميل</th><th>المحافظة</th><th>الإجمالي</th><th>الحالة</th><th></th></tr></thead><tbody>
    {list.map(r=><Fragment key={r.id}><tr style={{background:BG[r.status],color:'#17231f',fontWeight:r.status==='new'?800:400}}><td>{r.order_no}</td><td>{new Date(r.created_at).toLocaleString('ar-EG')}</td><td>{r.customer_name}<br/><a href={`tel:${r.phone}`}>{r.phone}</a> · <a target="_blank" href={`https://wa.me/2${r.phone}`}>واتساب</a></td><td>{r.governorate}</td><td>{money(r.total)}</td>
